@@ -38,8 +38,9 @@ detalle de diseño está en [`tecnica.md`](tecnica.md) y la organización físic
 - `cargo xtask help` es la lista de referencia de comandos y argumentos.
 - Corte 2026-12-29: sin cambios de comandos; `uefi` mantiene el perfil
   Arch-compat `--features uefi,abi-linux` y el build native-only no enlaza
-  `abi-linux`. Los conteos vigentes del workspace son 779 tests en
-  `kernel-services`, 404/49 en `abi-linux` y 2891 en el total (ver
+  `abi-linux`. Los conteos vigentes del workspace son 705 tests en
+  `kernel-services`, 773 (50 contrato + 723 adaptador; 50 standalone) en
+  `abi-linux`, 33 en `kavrion-abi`, 3006 en el total (ver
   [`../../../docs/build-y-pruebas.md`](../../../docs/build-y-pruebas.md)).
 
 ## Inventario de documentos

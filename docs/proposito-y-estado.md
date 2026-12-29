@@ -16,8 +16,11 @@ comandos).
 - `src/dist.rs` tiene 6 tests unitarios (opciones, `pkgver`, filtros). `uefi`
   compila con `--features uefi,abi-linux` (perfil Arch-compat: `kernel-services`
   + `abi-linux` + `kernel`) y `dist` incluye los 16 repos de `SOURCE_REPOS`
-  (incluido `repos/services`). La validación funcional de build/QEMU se hace
-  con los smokes de `repos/tests` y con la ejecución manual de `cargo xtask`.
+  (incluido `repos/services`). Estado 2026-12-29: `kernel-services` 705 tests,
+  `abi-linux` 773 (50 contrato + 723 adaptador; 50 standalone), total workspace
+  3006; `cargo xtask uefi --release --offline` y UEFI native-only
+  `--features uefi` OK. La validación funcional de build/QEMU se hace con los
+  smokes de `repos/tests` y con la ejecución manual de `cargo xtask`.
 - `cargo xtask dist` genera `dist/kavrion-kernel-src-<pkgver>.tar.zst` (o
   `.tar.gz`), `SHA256SUMS` y `README`; `--with-kbi` añade el PE y el initramfs.
 - `cargo xtask help` es la lista de referencia de comandos.

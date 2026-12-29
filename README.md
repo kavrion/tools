@@ -10,9 +10,12 @@ compila el stub con `--features uefi,abi-linux` (perfil Arch-compat:
 `kernel-services` + `abi-linux` + `kernel`) y `dist` incluye los 16 repos de
 componentes bajo `repos/` (incluido `repos/services`). Se valida con los smokes
 de `repos/tests`, `cargo test -p kernel-tools` y la ejecución manual. Corte
-2026-12-29: `xtask uefi` sigue compilando `--features uefi,abi-linux`;
-`kernel-services` (779 tests) y `abi-linux` (404/49) son los conteos vigentes y
-el build native-only no enlaza `abi-linux`.
+2026-12-29 (extracción de semántica Linux residual y KNA-1 ampliada):
+`xtask uefi` sigue compilando `--features uefi,abi-linux`;
+`kernel-services` (705 tests), `abi-linux` (773 = 50 contrato + 723 adaptador,
+50 standalone) y `kavrion-abi` (33) son los conteos vigentes; el total del
+workspace es 3006 tests (0 failed, 1 ignored) y el build native-only no enlaza
+`abi-linux`.
 
 | Documento | Contenido |
 |---|---|
