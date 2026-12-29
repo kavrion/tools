@@ -106,13 +106,13 @@ Cuando el archivo supere el límite blando:
   opciones, `pkgver` y filtros (6 tests). Ejecuta
   `cargo test -p kernel-tools`. Al añadir helpers puros, sigue el mismo patrón
   en el archivo/módulo correspondiente.
-- **Tests de integración/e2e**: en `kernel-tests` (`qemu/`), que ejerce la
+- **Tests de integración/e2e**: en `repos/tests` (`qemu/`), que ejerce la
   imagen y los smokes generados por `xtask`.
 - **Prueba manual de comandos**: `cargo xtask help`, `cargo xtask check`,
   `cargo xtask test`, `cargo xtask uefi --release`, `cargo xtask image`,
   `cargo xtask run`, `cargo xtask dist` y `cargo xtask kma-sign <module.kmod>`.
 - No añadas un test que dependa de QEMU/OVMF en este crate: esas pruebas
-  pertenecen a `kernel-tests`.
+  pertenecen a `repos/tests`.
 
 ## 5. Qué no debe entrar
 

@@ -125,13 +125,13 @@ para el comando, pero `run` no tendrá userland que cargar.
   `OVMF_CODE.fd`/`OVMF_VARS.fd` bajo `/usr/share/OVMF/`. Las variables se
   copian a `/tmp/kernel-ovmf-vars.fd` para no tocar el firmware del sistema.
   El mensaje de error menciona `OVMF_CODE`/`OVMF_VARS`, pero `find_ovmf` no lee
-  esas variables; los smokes de `kernel-tests` sí las aceptan.
+  esas variables; los smokes de `repos/tests` sí las aceptan.
 - `screenshot` valida un PPM P6 de 8 bits monocromo con texto dibujado y sin píxeles de color
   (rojo, verde, azul y blanco) con tolerancia 8 por canal. No compara la imagen
   completa ni versiona el PPM.
 - Los smokes usan variables propias (`BUSYBOX`, `EXT4`, `PARTITION`, `DYN`,
   `BASH`, `PTY`, `PTHREAD`, `SCREENSHOT`, etc.). No son flags del xtask; están
-  documentadas en [`kernel-tests/qemu/README.md`](../../tests/qemu/README.md).
+  documentadas en [`repos/tests/qemu/README.md`](../../tests/qemu/README.md).
 
 ## Tests y verificación
 
@@ -159,7 +159,7 @@ cd dist && sha256sum -c SHA256SUMS
 ```
 
 Los smokes de arranque, virtio, ext4, overlay y userland viven en
-[`kernel-tests`](../../tests/docs/README.md); no se ejecutan desde este
+[`repos/tests`](../../tests/docs/README.md); no se ejecutan desde este
 crate. Si añades un helper puro, incluye tests unitarios en el módulo que lo
 contenga.
 
@@ -174,26 +174,26 @@ contenga.
 - **Sin imagen de disco**: `image` prepara un árbol `esp/` con FAT simulada por
   QEMU (`fat:rw:esp`), no una imagen GPT/ESP real con partición FAT.
 - **Sin `boot-test` dedicado**: el arranque con timeout y log vive en
-  `kernel-tests/qemu/boot-smoke.sh`, no en un subcomando del xtask.
-- **Sin `package`**: no invoca `makepkg` ni [`kernel-packaging`](../../packaging/docs/README.md);
+  `repos/tests/qemu/boot-smoke.sh`, no en un subcomando del xtask.
+- **Sin `package`**: no invoca `makepkg` ni [`repos/packaging`](../../packaging/docs/README.md);
   `dist` solo produce el tarball fuente que consume ese flujo.
 - **`PKGBUILD` sin `source=()`**: el empaquetado sigue construyendo desde el
   workspace o desde artefactos locales, no desde el tarball descargado.
 - **OVMF fijo**: no hay override por variable de entorno dentro del xtask.
 - Próximos pasos razonables: imagen GPT/ESP real, comando `boot-test` con
   timeout, comando `package` y matriz de CI (el boceto vive en
-  `kernel-tests/ci/`).
+  `repos/tests/ci/`).
 
 ## Documentos relacionados
 
-- [`kernel/docs/README.md`](../../kernel/docs/README.md): composition root,
+- [`repos/kernel/docs/README.md`](../../kernel/docs/README.md): composition root,
   arranque, syscalls y módulos que el xtask compila.
-- [`kernel-tests/docs/README.md`](../../tests/docs/README.md) y
-  [`kernel-tests/qemu/README.md`](../../tests/qemu/README.md): smokes,
+- [`repos/tests/docs/README.md`](../../tests/docs/README.md) y
+  [`repos/tests/qemu/README.md`](../../tests/qemu/README.md): smokes,
   requisitos de QEMU/OVMF y fixtures.
-- [`kernel-packaging/docs/README.md`](../../packaging/docs/README.md):
+- [`repos/packaging/docs/README.md`](../../packaging/docs/README.md):
   empaquetado Arch, mkinitcpio, UKI y firma.
-- [`kernel-boot/docs/README.md`](../../boot/docs/README.md): contrato de
+- [`repos/boot/docs/README.md`](../../boot/docs/README.md): contrato de
   `BootInfo` que consume la imagen.
 
 ## Cómo mantener este índice
@@ -205,7 +205,7 @@ contenga.
 3. Al extraer código de `src/main.rs`, actualiza
    [`estructura.md`](estructura.md) §3 y añade tests de host para los helpers
    puros.
-4. No dupliques la tabla de smokes de `kernel-tests`: enlaza su README y
+4. No dupliques la tabla de smokes de `repos/tests`: enlaza su README y
    mantén aquí solo los comandos que invoca el xtask.
 5. Verifica que los enlaces relativos resuelven y que no se versionan
    artefactos, logs, PPM ni rutas locales.
