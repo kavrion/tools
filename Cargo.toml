@@ -7,7 +7,7 @@ license = "GPL-3.0-or-later OR LicenseRef-Kavrion-Commercial"
 description = "kernel xtask: build, run, test, image"
 
 [dependencies]
-kma = { path = "../kernel-libs/kma" }
+kma = { path = "../libs/kma" }
 
 [[bin]]
 name = "xtask"

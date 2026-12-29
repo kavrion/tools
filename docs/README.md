@@ -17,22 +17,31 @@ detalle de diseño está en [`tecnica.md`](tecnica.md) y la organización físic
   dependencias externas.
 - Comandos: `help`, `check`, `test`, `clippy`, `build`, `uefi`, `image`, `run`,
   `screenshot`, `dist` y `kma-sign` (once comandos).
-- `uefi` compila el PE; `image` lo copia a `esp/EFI/BOOT/BOOTX64.EFI` y añade
-  el initramfs si existe. `run` y `screenshot` preparan la imagen antes de
-  arrancar.
+- `uefi` compila el PE con `--features uefi,abi-linux` (perfil Arch-compat:
+  `kernel-services` + `abi-linux` + `kernel`); `image` lo copia a
+  `esp/EFI/BOOT/BOOTX64.EFI` y añade el initramfs si existe. `run` y
+  `screenshot` preparan la imagen antes de arrancar. El stub native-only se
+  chequea aparte con `--features uefi`.
 - `dist` genera `dist/kavrion-kernel-src-<pkgver>.tar.zst` (o `.tar.gz`),
-  `SHA256SUMS` y `README` con el árbol fuente, `vendor/` y `libs/`; `--with-kbi`
-  añade el PE y el initramfs generados por `image`.
+  `SHA256SUMS` y `README` con el árbol fuente, `vendor/` y `libs/`; incluye los
+  16 repos de componentes de `SOURCE_REPOS` (con `repos/services`).
+  `--with-kbi` añade el PE y el initramfs generados por `image`.
 - `kma-sign <module.kmod> [--seed-hex HEX]` valida el `.kmod` con `kma`, calcula
   el digest canónico con `.kma.signature` a cero, firma con Ed25519 y escribe
   firma (64 B) y `key_id` (`SHA-512(pubkey)[..16]`) en la sección; exige una
   sección `.kma.signature` de 80 B y acepta una semilla hexadecimal de 64
   caracteres (la semilla por defecto es la clave de desarrollo de los
   fixtures).
-- Hay tests unitarios de host en `src/dist.rs`. La validación funcional se hace
-  con los smokes de [`kernel-tests`](../../kernel-tests/docs/README.md) y con la
+- Hay 6 tests unitarios de host en `src/dist.rs`. La validación funcional se
+  hace con los smokes de [`repos/tests`](../../tests/docs/README.md) y con la
   ejecución manual de `cargo xtask`.
 - `cargo xtask help` es la lista de referencia de comandos y argumentos.
+- Corte 2026-12-29: sin cambios de comandos; `uefi` mantiene el perfil
+  Arch-compat `--features uefi,abi-linux` y el build native-only no enlaza
+  `abi-linux`. Los conteos vigentes del workspace son 705 tests en
+  `kernel-services`, 773 (50 contrato + 723 adaptador; 50 standalone) en
+  `abi-linux`, 33 en `kavrion-abi`, 3006 en el total (ver
+  [`../../../docs/build-y-pruebas.md`](../../../docs/build-y-pruebas.md)).
 
 ## Inventario de documentos
 
@@ -52,8 +61,8 @@ detalle de diseño está en [`tecnica.md`](tecnica.md) y la organización físic
 
 | Necesito... | Comando | Dónde está el código | Resultado o verificación |
 |---|---|---|---|
-| Compilar la librería del kernel para bare metal | `cargo xtask build [--release]` | `build_kernel` | `cargo build -p kernel --target x86_64-unknown-none`; salida en `target/x86_64-unknown-none/<perfil>/` |
-| Compilar el stub UEFI | `cargo xtask uefi [--release]` | `build_uefi` | `target/x86_64-unknown-uefi/<perfil>/kernel-uefi.efi`; no copia nada a `esp/` |
+| Compilar la librería del kernel para bare metal | `cargo xtask build [--release]` | `build_kernel` | `cargo build -p kernel --target x86_64-unknown-none` (native-only por defecto); salida en `target/x86_64-unknown-none/<perfil>/` |
+| Compilar el stub UEFI | `cargo xtask uefi [--release]` | `build_uefi` | `cargo build -p kernel --target x86_64-unknown-uefi --features uefi,abi-linux --bin kernel-uefi` (perfil Arch-compat); `target/x86_64-unknown-uefi/<perfil>/kernel-uefi.efi`; no copia nada a `esp/` |
 | Preparar la imagen de arranque | `cargo xtask image [--release]` | `prepare_image` | Copia el PE a `esp/EFI/BOOT/BOOTX64.EFI`; construye el userland si falta el initramfs y lo copia a `esp/EFI/BOOT/initramfs.cpio` |
 | Arrancar QEMU de forma interactiva | `cargo xtask run [--release]` | `run_qemu` | Prepara la imagen y arranca QEMU/OVMF con serie en `stdio`, sin ventana |
 | Verificar el framebuffer | `cargo xtask screenshot [--release]` | `run_screenshot`, `check_screenshot` | Prepara la imagen, pide un `screendump` por el monitor Unix y valida consola monocroma con píxeles de texto en el PPM |
@@ -72,7 +81,7 @@ detalle de diseño está en [`tecnica.md`](tecnica.md) y la organización físic
 | `cargo xtask test` | `cargo test --workspace` | Caché de `target/` |
 | `cargo xtask clippy` | `cargo clippy --workspace --all-targets -- -D warnings` | Caché de `target/` |
 | `cargo xtask build [--release]` | Compila `kernel` para `x86_64-unknown-none` | `target/x86_64-unknown-none/<perfil>/` |
-| `cargo xtask uefi [--release]` | Compila `kernel-uefi` con la feature `uefi` | `target/x86_64-unknown-uefi/<perfil>/kernel-uefi.efi` |
+| `cargo xtask uefi [--release]` | Compila `kernel-uefi` con las features `uefi,abi-linux` (perfil Arch-compat; `kernel-services` + `abi-linux` + `kernel`) | `target/x86_64-unknown-uefi/<perfil>/kernel-uefi.efi` |
 | `cargo xtask image [--release]` | Ejecuta `uefi`, copia el PE a la ESP de staging y copia el initramfs si existe | `esp/EFI/BOOT/BOOTX64.EFI`, `esp/EFI/BOOT/initramfs.cpio` |
 | `cargo xtask run [--release]` | Ejecuta `image` y arranca QEMU/OVMF | Consola serie en `stdio`; QEMU `q35`, 2 GiB, 2 CPUs, sin display |
 | `cargo xtask screenshot [--release]` | Ejecuta `image`, arranca QEMU sin display y verifica el PPM | `/tmp/kernel-screenshot.ppm`, log serie y monitor temporales |
@@ -80,15 +89,18 @@ detalle de diseño está en [`tecnica.md`](tecnica.md) y la organización físic
 | `cargo xtask kma-sign <module.kmod> [--seed-hex HEX]` | Valida y firma `.kma.signature` de un `.kmod` con Ed25519 usando `kma::canonical_digest` | Modifica el `.kmod` en sitio; imprime `public` y `key_id`; semilla por defecto de desarrollo (no producción) |
 
 `dist` incluye `Cargo.toml`, `Cargo.lock`, `.cargo/`, `rust-toolchain.toml`,
-`vendor/`, `libs/`, `scripts/env.sh` y todos los `repos/kernel*`, y excluye
-`target/`, `esp/`, `.git`, logs, paquetes y `repos/kernel-tests/userland/build/`.
+`vendor/`, `libs/`, `scripts/env.sh` y los 16 repos de componentes listados en
+`SOURCE_REPOS` (`abi`, `abi-linux`, `abi-native`, `boot`, `core`, `drivers`,
+`fs`, `gfx`, `kernel`, `libs`, `net`, `packaging`, `services`, `tests`,
+`tools`, `user`), y excluye `target/`, `esp/`, `.git`, logs, paquetes y
+`repos/tests/userland/build/`.
 El tar usa entradas ordenadas, mtime fijo (`SOURCE_DATE_EPOCH`, 0 por defecto) y
 owner/group 0; por eso dos ejecuciones producen el mismo SHA-256. `--release`
 ejecuta antes `cargo xtask image --release`; `--with-kbi` exige que
 `esp/EFI/BOOT/` contenga el PE y el initramfs.
 
-`image` busca el initramfs en `repos/kernel-tests/userland/build/initramfs.cpio`.
-Si no existe, intenta ejecutar `repos/kernel-tests/userland/build.sh` y, si el
+`image` busca el initramfs en `repos/tests/userland/build/initramfs.cpio`.
+Si no existe, intenta ejecutar `repos/tests/userland/build.sh` y, si el
 script falta o falla, avisa y deja la ESP sin initramfs. No es un error fatal
 para el comando, pero `run` no tendrá userland que cargar.
 
@@ -119,7 +131,7 @@ para el comando, pero `run` no tendrá userland que cargar.
   completa ni versiona el PPM.
 - Los smokes usan variables propias (`BUSYBOX`, `EXT4`, `PARTITION`, `DYN`,
   `BASH`, `PTY`, `PTHREAD`, `SCREENSHOT`, etc.). No son flags del xtask; están
-  documentadas en [`kernel-tests/qemu/README.md`](../../kernel-tests/qemu/README.md).
+  documentadas en [`kernel-tests/qemu/README.md`](../../tests/qemu/README.md).
 
 ## Tests y verificación
 
@@ -147,7 +159,7 @@ cd dist && sha256sum -c SHA256SUMS
 ```
 
 Los smokes de arranque, virtio, ext4, overlay y userland viven en
-[`kernel-tests`](../../kernel-tests/docs/README.md); no se ejecutan desde este
+[`kernel-tests`](../../tests/docs/README.md); no se ejecutan desde este
 crate. Si añades un helper puro, incluye tests unitarios en el módulo que lo
 contenga.
 
@@ -163,7 +175,7 @@ contenga.
   QEMU (`fat:rw:esp`), no una imagen GPT/ESP real con partición FAT.
 - **Sin `boot-test` dedicado**: el arranque con timeout y log vive en
   `kernel-tests/qemu/boot-smoke.sh`, no en un subcomando del xtask.
-- **Sin `package`**: no invoca `makepkg` ni [`kernel-packaging`](../../kernel-packaging/docs/README.md);
+- **Sin `package`**: no invoca `makepkg` ni [`kernel-packaging`](../../packaging/docs/README.md);
   `dist` solo produce el tarball fuente que consume ese flujo.
 - **`PKGBUILD` sin `source=()`**: el empaquetado sigue construyendo desde el
   workspace o desde artefactos locales, no desde el tarball descargado.
@@ -176,12 +188,12 @@ contenga.
 
 - [`kernel/docs/README.md`](../../kernel/docs/README.md): composition root,
   arranque, syscalls y módulos que el xtask compila.
-- [`kernel-tests/docs/README.md`](../../kernel-tests/docs/README.md) y
-  [`kernel-tests/qemu/README.md`](../../kernel-tests/qemu/README.md): smokes,
+- [`kernel-tests/docs/README.md`](../../tests/docs/README.md) y
+  [`kernel-tests/qemu/README.md`](../../tests/qemu/README.md): smokes,
   requisitos de QEMU/OVMF y fixtures.
-- [`kernel-packaging/docs/README.md`](../../kernel-packaging/docs/README.md):
+- [`kernel-packaging/docs/README.md`](../../packaging/docs/README.md):
   empaquetado Arch, mkinitcpio, UKI y firma.
-- [`kernel-boot/docs/README.md`](../../kernel-boot/docs/README.md): contrato de
+- [`kernel-boot/docs/README.md`](../../boot/docs/README.md): contrato de
   `BootInfo` que consume la imagen.
 
 ## Cómo mantener este índice

@@ -38,10 +38,10 @@ No hay carpeta `src/bin/`; el binario se declara en `Cargo.toml` como
 |---|---|
 | `main` | Lee `env::args()`, selecciona el comando y devuelve `ExitCode`. El comando por defecto es `help`. |
 | `print_help` | Lista comandos y argumentos; es la ayuda que ve el usuario. |
-| `workspace_root` | Sube dos niveles desde `CARGO_MANIFEST_DIR` (`repos/kernel-tools` -> raíz del workspace). |
+| `workspace_root` | Sube dos niveles desde `CARGO_MANIFEST_DIR` (`repos/tools` -> raíz del workspace). |
 | `run_cargo` / `cargo_status` | Ejecutan `cargo` en la raíz del workspace y propagan el resultado. |
 | `build_kernel` | `cargo build -p kernel --target x86_64-unknown-none [--release]`. |
-| `build_uefi` | `cargo build -p kernel --target x86_64-unknown-uefi --features uefi --bin kernel-uefi [--release]`. |
+| `build_uefi` | `cargo build -p kernel --target x86_64-unknown-uefi --features uefi,abi-linux --bin kernel-uefi [--release]` (perfil Arch-compat: `kernel-services` + `abi-linux` + `kernel`). |
 | `sign_kma_module` | Valida y firma `.kma.signature` de un `.kmod` con `kma::canonical_digest`/Ed25519 y `--seed-hex` opcional. |
 | `prepare_image` | Compila el stub UEFI, lo copia a `esp/EFI/BOOT/BOOTX64.EFI`, ejecuta `userland/build.sh` si falta el initramfs y copia `initramfs.cpio` a `esp/`. |
 | `find_ovmf` | Busca OVMF en las rutas habituales (`.4m.fd` primero) y devuelve `(CODE, VARS)`. |
@@ -49,7 +49,7 @@ No hay carpeta `src/bin/`; el binario se declara en `Cargo.toml` como
 | `run_screenshot` | Prepara la imagen, arranca QEMU con monitor Unix, espera el framebuffer, pide `screendump`, verifica el PPM y limpia el proceso. |
 | `wait_for_serial`, `wait_for_file`, `connect_monitor` | Esperas acotadas con timeout para el arranque y el monitor. |
 | `check_screenshot` | Valida el PPM P6: consola monocroma, sin píxeles de color y con píxeles de texto. |
-| `dist::run` | Orquesta `dist`: opciones, versión de `PKGBUILD`, staging, tar, compresión, `SHA256SUMS` y `README`. |
+| `dist::run` | Orquesta `dist`: opciones, versión de `PKGBUILD`, staging de los 16 repos de `SOURCE_REPOS` (incluido `repos/services`), tar, compresión, `SHA256SUMS` y `README`. |
 | `dist::populate`, `copy_tree`, `should_skip` | Copian solo las rutas fuente y filtran `.git`, `target`, `esp`, logs y artefactos. |
 | `dist::compress`, `sha256sum`, `pkgver` | Generan el archivo determinista y validan `pkgver`; tests unitarios en el módulo. |
 
@@ -103,8 +103,9 @@ Cuando el archivo supere el límite blando:
 ## 4. Dónde van los tests
 
 - **Tests de host**: `src/dist.rs` incluye `#[cfg(test)] mod tests` para
-  opciones, `pkgver` y filtros. Ejecuta `cargo test -p kernel-tools`. Al añadir
-  helpers puros, sigue el mismo patrón en el archivo/módulo correspondiente.
+  opciones, `pkgver` y filtros (6 tests). Ejecuta
+  `cargo test -p kernel-tools`. Al añadir helpers puros, sigue el mismo patrón
+  en el archivo/módulo correspondiente.
 - **Tests de integración/e2e**: en `kernel-tests` (`qemu/`), que ejerce la
   imagen y los smokes generados por `xtask`.
 - **Prueba manual de comandos**: `cargo xtask help`, `cargo xtask check`,
@@ -124,8 +125,9 @@ Cuando el archivo supere el límite blando:
   comprobar el artefacto esperado.
 - `unwrap`/`expect` en el camino de error de un comando; devuelve `Result` o
   imprime un mensaje y `ExitCode::FAILURE`.
-- `--all-features` para compilar el stub UEFI; usa el target y la feature
-  `uefi`.
+- `--all-features` para compilar el stub UEFI; usa el target y las features
+  `uefi,abi-linux` (compat; lo hace `xtask uefi`) o `uefi` para el stub
+  native-only.
 
 ## 6. Artefactos generados e ignorados
 
