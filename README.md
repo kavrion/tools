@@ -4,18 +4,22 @@
 el tarball de release. Sin dependencias externas (solo `std`); es un binario de
 host, no un crate `no_std`.
 
-Estado: `src/main.rs` (dispatch y comandos de build/QEMU) más `src/dist.rs`
-(archivo reproducible); once comandos y 6 tests unitarios de host. `uefi`
-compila el stub con `--features uefi,abi-linux` (perfil Arch-compat:
-`kernel-services` + `abi-linux` + `kernel`) y `dist` incluye los 16 repos de
-componentes bajo `repos/` (incluido `repos/services`). Se valida con los smokes
-de `repos/tests`, `cargo test -p kernel-tools` y la ejecución manual. Corte
-2026-12-29 (extracción de semántica Linux residual y KNA-1 ampliada):
-`xtask uefi` sigue compilando `--features uefi,abi-linux`;
-`kernel-services` (705 tests), `abi-linux` (773 = 50 contrato + 723 adaptador,
-50 standalone) y `kavrion-abi` (33) son los conteos vigentes; el total del
-workspace es 3006 tests (0 failed, 1 ignored) y el build native-only no enlaza
-`abi-linux`.
+Estado: `src/main.rs` (534 líneas; dispatch y comandos de build/QEMU) más
+`src/dist.rs` (610 líneas; archivo reproducible); once comandos y 6 tests
+unitarios de host. `uefi` compila el stub con `--features uefi,abi-linux`
+(perfil Arch-compat: `kernel-services` + `abi-linux` + `kernel`) y `dist`
+incluye los 16 repos de componentes bajo `repos/` (incluido `repos/services`).
+Se valida con los smokes de `repos/tests`, `cargo test -p kernel-tools` y la
+ejecución manual. Corte 2026-12-29 (extracción/neutralización de semántica
+Linux residual y KNA-1 ampliada): `xtask uefi` sigue compilando
+`--features uefi,abi-linux`; `kernel-services` (703 tests), `abi-linux`
+(811 = 50 contrato + 761 adaptador, 50 standalone) y `kavrion-abi` (33) son los
+conteos vigentes; el total del workspace es 3067 tests (0 failed, 1 ignored) y
+el build native-only no enlaza `abi-linux`. Los fixtures Linux de
+`repos/tests/userland/linux/` están gateados: `build.sh` sin
+`KAVRION_ABI=linux`/`KAVRION_BUILD_LINUX_FIXTURES=1` sale con rc=2. Los
+cambios de código de esa pasada están commiteados y pusheados a `dev` (sin merge a `main`) en
+los repos afectados.
 
 | Documento | Contenido |
 |---|---|

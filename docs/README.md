@@ -38,10 +38,13 @@ detalle de diseño está en [`tecnica.md`](tecnica.md) y la organización físic
 - `cargo xtask help` es la lista de referencia de comandos y argumentos.
 - Corte 2026-12-29: sin cambios de comandos; `uefi` mantiene el perfil
   Arch-compat `--features uefi,abi-linux` y el build native-only no enlaza
-  `abi-linux`. Los conteos vigentes del workspace son 705 tests en
-  `kernel-services`, 773 (50 contrato + 723 adaptador; 50 standalone) en
-  `abi-linux`, 33 en `kavrion-abi`, 3006 en el total (ver
-  [`../../../docs/build-y-pruebas.md`](../../../docs/build-y-pruebas.md)).
+  `abi-linux`. Los conteos vigentes del workspace son 703 tests en
+  `kernel-services`, 811 (50 contrato + 761 adaptador; 50 standalone) en
+  `abi-linux`, 33 en `kavrion-abi` y 3067 en el total (0 failed, 1 ignored;
+  ver [`../../../docs/build-y-pruebas.md`](../../../docs/build-y-pruebas.md)).
+  `repos/tests/userland/build.sh` está gateado para fixtures Linux x86_64:
+  por defecto sale rc=2 y solo compila/empaqueta con `KAVRION_ABI=linux` o
+  `KAVRION_BUILD_LINUX_FIXTURES=1`.
 
 ## Inventario de documentos
 
@@ -99,10 +102,14 @@ owner/group 0; por eso dos ejecuciones producen el mismo SHA-256. `--release`
 ejecuta antes `cargo xtask image --release`; `--with-kbi` exige que
 `esp/EFI/BOOT/` contenga el PE y el initramfs.
 
-`image` busca el initramfs en `repos/tests/userland/build/initramfs.cpio`.
-Si no existe, intenta ejecutar `repos/tests/userland/build.sh` y, si el
-script falta o falla, avisa y deja la ESP sin initramfs. No es un error fatal
-para el comando, pero `run` no tendrá userland que cargar.
+`image` busca el initramfs y el `build.sh` con la ruta heredada
+`repos/kernel-tests/userland` (anterior al renombrado del repo a `repos/tests`);
+en el workspace actual esa ruta no existe, así que avisa y deja la ESP sin
+initramfs salvo que se coloque/copie `repos/tests/userland/build/initramfs.cpio`
+en la ruta que espera. Aunque se use la ruta actual, `repos/tests/userland/build.sh`
+está gateado: sin `KAVRION_ABI=linux`/`KAVRION_BUILD_LINUX_FIXTURES=1` sale
+rc=2 por defecto, por lo que `run` no tendrá userland que cargar hasta corregir
+la ruta/ejecutar el build explícito.
 
 ## Flags y entorno
 
@@ -165,12 +172,16 @@ contenga.
 
 ## Límites y próximos pasos
 
-- **Dos archivos**: `src/main.rs` (535 líneas) y `src/dist.rs` (598), por
-  debajo del límite blando de 600 por archivo. Si un dominio crece, divídelo
-  (`image.rs`, `qemu.rs`, `screenshot.rs`, `cargo.rs`) según
-  [`estructura.md`](estructura.md) §3.
+- **Dos archivos**: `src/main.rs` (534 líneas) y `src/dist.rs` (610); `dist.rs`
+  está ligeramente por encima del límite blando de 600 y `main.rs` por debajo.
+  Si un dominio crece, divídelo (`image.rs`, `qemu.rs`, `screenshot.rs`,
+  `cargo.rs`) según [`estructura.md`](estructura.md) §3.
 - **Tests parciales de host**: `dist` tiene tests unitarios; los comandos de
   build/QEMU se cubren de forma manual y e2e.
+- **Ruta heredada del userland**: `prepare_image` aún apunta a
+  `repos/kernel-tests/userland` en lugar de `repos/tests/userland`, y el
+  `build.sh` actual está gateado (rc=2 por defecto); ambos extremos deben
+  alinearse para que `image`/`run` construyan y arranquen el initramfs Linux.
 - **Sin imagen de disco**: `image` prepara un árbol `esp/` con FAT simulada por
   QEMU (`fat:rw:esp`), no una imagen GPT/ESP real con partición FAT.
 - **Sin `boot-test` dedicado**: el arranque con timeout y log vive en

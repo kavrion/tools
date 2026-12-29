@@ -21,8 +21,11 @@ cargo xtask kma-sign <module.kmod> [--seed-hex HEX]
 `uefi` compila `kernel-uefi.efi` con `--features uefi,abi-linux` (perfil
 Arch-compat: `kernel-services` + `abi-linux` + `kernel`); `build` sin
 `--release`/features usa el default native-only. `image` copia el PE a
-`esp/EFI/BOOT/BOOTX64.EFI`, construye el userland si falta y copia
-`initramfs.cpio`; `run` arranca QEMU/OVMF; `screenshot` verifica píxeles.
+`esp/EFI/BOOT/BOOTX64.EFI`, intenta construir el userland si falta con la ruta
+heredada `repos/kernel-tests/userland` (el `build.sh` actual en `repos/tests`
+está gateado: por defecto rc=2 y requiere `KAVRION_ABI=linux`) y copia
+`initramfs.cpio` si existe; `run` arranca QEMU/OVMF; `screenshot` verifica
+píxeles.
 
 `kma-sign` valida un módulo `.kmod` con `kma`, calcula el digest canónico
 (SHA-512 con `.kma.signature` a cero), firma con Ed25519 y escribe en la

@@ -43,7 +43,7 @@ No hay carpeta `src/bin/`; el binario se declara en `Cargo.toml` como
 | `build_kernel` | `cargo build -p kernel --target x86_64-unknown-none [--release]`. |
 | `build_uefi` | `cargo build -p kernel --target x86_64-unknown-uefi --features uefi,abi-linux --bin kernel-uefi [--release]` (perfil Arch-compat: `kernel-services` + `abi-linux` + `kernel`). |
 | `sign_kma_module` | Valida y firma `.kma.signature` de un `.kmod` con `kma::canonical_digest`/Ed25519 y `--seed-hex` opcional. |
-| `prepare_image` | Compila el stub UEFI, lo copia a `esp/EFI/BOOT/BOOTX64.EFI`, ejecuta `userland/build.sh` si falta el initramfs y copia `initramfs.cpio` a `esp/`. |
+| `prepare_image` | Compila el stub UEFI, lo copia a `esp/EFI/BOOT/BOOTX64.EFI`, intenta ejecutar `userland/build.sh` si falta el initramfs (ruta heredada `repos/kernel-tests/userland`; el script actual está gateado: por defecto rc=2 y requiere `KAVRION_ABI=linux`) y copia `initramfs.cpio` a `esp/` si existe. |
 | `find_ovmf` | Busca OVMF en las rutas habituales (`.4m.fd` primero) y devuelve `(CODE, VARS)`. |
 | `run_qemu` | Prepara la imagen, copia las VARS a `/tmp/kernel-ovmf-vars.fd` y arranca QEMU con serie a `stdio`. |
 | `run_screenshot` | Prepara la imagen, arranca QEMU con monitor Unix, espera el framebuffer, pide `screendump`, verifica el PPM y limpia el proceso. |
@@ -53,9 +53,9 @@ No hay carpeta `src/bin/`; el binario se declara en `Cargo.toml` como
 | `dist::populate`, `copy_tree`, `should_skip` | Copian solo las rutas fuente y filtran `.git`, `target`, `esp`, logs y artefactos. |
 | `dist::compress`, `sha256sum`, `pkgver` | Generan el archivo determinista y validan `pkgver`; tests unitarios en el módulo. |
 
-`src/main.rs` tiene 535 líneas y `src/dist.rs` 598, por debajo del
-límite blando de 600 por archivo. Si un dominio crece, divídelo antes de añadir
-más responsabilidades.
+`src/main.rs` tiene 534 líneas (por debajo del límite blando de 600) y
+`src/dist.rs` 610 (ligeramente por encima; pendiente de dividir). Si un dominio
+crece, divídelo antes de añadir más responsabilidades.
 
 ## 3. Dónde añadir código nuevo
 
