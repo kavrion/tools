@@ -18,7 +18,9 @@ cargo xtask dist  [--out DIR] [--release] [--with-kbi]
 cargo xtask kma-sign <module.kmod> [--seed-hex HEX]
 ```
 
-`uefi` compila `kernel-uefi.efi`; `image` lo copia a
+`uefi` compila `kernel-uefi.efi` con `--features uefi,abi-linux` (perfil
+Arch-compat: `kernel-services` + `abi-linux` + `kernel`); `build` sin
+`--release`/features usa el default native-only. `image` copia el PE a
 `esp/EFI/BOOT/BOOTX64.EFI`, construye el userland si falta y copia
 `initramfs.cpio`; `run` arranca QEMU/OVMF; `screenshot` verifica píxeles.
 
@@ -34,8 +36,9 @@ sección `.kma.signature` de 80 bytes e imprime `public` y `key_id`.
 `dist` empaqueta el árbol fuente en `dist/kavrion-kernel-src-<pkgver>.tar.zst`
 (o `.tar.gz` si no hay `zstd`), escribe `SHA256SUMS` y `dist/README`. Incluye
 `Cargo.toml`, `Cargo.lock`, `.cargo/`, `vendor/`, `libs/`, `scripts/env.sh` y
-todos los `repos/kernel*`; excluye `target/`, `esp/`, `.git`, logs, paquetes y
-`repos/kernel-tests/userland/build/`. `--out` cambia el directorio de salida
+los 16 repos de componentes de `SOURCE_REPOS` (incluido `repos/services`);
+excluye `target/`, `esp/`, `.git`, logs, paquetes y
+`repos/tests/userland/build/`. `--out` cambia el directorio de salida
 (relativo a la raíz del workspace), `--release` ejecuta antes
 `cargo xtask image --release`, y `--with-kbi` añade `kbi/kernel.efi` e
 `kbi/initramfs.cpio` desde `esp/EFI/BOOT/`.

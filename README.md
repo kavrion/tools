@@ -5,9 +5,14 @@ el tarball de release. Sin dependencias externas (solo `std`); es un binario de
 host, no un crate `no_std`.
 
 Estado: `src/main.rs` (dispatch y comandos de build/QEMU) más `src/dist.rs`
-(archivo reproducible); once comandos y tests unitarios de host. Se valida con
-los smokes de `kernel-tests`, `cargo test -p kernel-tools` y la ejecución
-manual.
+(archivo reproducible); once comandos y 6 tests unitarios de host. `uefi`
+compila el stub con `--features uefi,abi-linux` (perfil Arch-compat:
+`kernel-services` + `abi-linux` + `kernel`) y `dist` incluye los 16 repos de
+componentes bajo `repos/` (incluido `repos/services`). Se valida con los smokes
+de `repos/tests`, `cargo test -p kernel-tools` y la ejecución manual. Corte
+2026-12-29: `xtask uefi` sigue compilando `--features uefi,abi-linux`;
+`kernel-services` (779 tests) y `abi-linux` (404/49) son los conteos vigentes y
+el build native-only no enlaza `abi-linux`.
 
 | Documento | Contenido |
 |---|---|

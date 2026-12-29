@@ -209,7 +209,7 @@ fn build_uefi(extra: &[String]) -> ExitCode {
         "--target".into(),
         "x86_64-unknown-uefi".into(),
         "--features".into(),
-        "uefi".into(),
+        "uefi,abi-linux".into(),
         "--bin".into(),
         "kernel-uefi".into(),
     ];

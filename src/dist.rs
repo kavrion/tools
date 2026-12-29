@@ -1,7 +1,7 @@
 //! `xtask dist`: reproducible source distribution for the Kavrion kernel.
 //!
 //! The archive contains the workspace metadata, the vendored crates, the
-//! local libraries and every `repos/kernel*` checkout, minus build outputs.
+//! local libraries and every kernel component checkout, minus build outputs.
 //! It is assembled with the system `tar`, `zstd`/`gzip` and `sha256sum` so the
 //! workspace does not grow external dependencies.
 
@@ -14,7 +14,7 @@ use std::process::Command;
 use crate::{prepare_image, workspace_root};
 
 /// Source of the package version and of the archive name.
-const PKGBUILD: &str = "repos/kernel-packaging/PKGBUILD";
+const PKGBUILD: &str = "repos/packaging/PKGBUILD";
 
 /// Workspace files that are copied verbatim before the trees.
 const ROOT_FILES: &[&str] = &[
@@ -32,9 +32,9 @@ const SKIPPED_COMPONENTS: &[&str] = &[".git", "target", "esp", "__pycache__"];
 
 /// Generated trees outside the generic component names.
 const SKIPPED_TREES: &[&str] = &[
-    "repos/kernel-tests/userland/build",
-    "repos/kernel-packaging/pkg",
-    "repos/kernel-packaging/src",
+    "repos/tests/userland/build",
+    "repos/packaging/pkg",
+    "repos/packaging/src",
 ];
 
 /// File suffixes that are build outputs, logs or archives, not sources.
@@ -180,14 +180,29 @@ fn populate(root: &Path, stage: &Path, options: &Options) -> Result<(), String> 
         copy_file(&env_sh, &stage.join("scripts").join("env.sh"))?;
     }
 
+    const SOURCE_REPOS: &[&str] = &[
+        "abi",
+        "abi-linux",
+        "abi-native",
+        "boot",
+        "core",
+        "drivers",
+        "fs",
+        "gfx",
+        "kernel",
+        "libs",
+        "net",
+        "packaging",
+        "services",
+        "tests",
+        "tools",
+        "user",
+    ];
     let repos = root.join("repos");
-    let entries = fs::read_dir(&repos).map_err(|e| format!("read {}: {e}", repos.display()))?;
     let mut names = Vec::new();
-    for entry in entries {
-        let entry = entry.map_err(|e| format!("read {}: {e}", repos.display()))?;
-        let name = entry.file_name().to_string_lossy().into_owned();
-        if name.starts_with("kernel") && entry.path().is_dir() {
-            names.push(name);
+    for name in SOURCE_REPOS {
+        if repos.join(name).is_dir() {
+            names.push((*name).to_string());
         }
     }
     names.sort();
@@ -459,7 +474,7 @@ fn dist_readme(version: &str, archive: &str, compression: &str, with_kbi: bool) 
          - Cargo.toml, Cargo.lock, rust-toolchain.toml and .cargo/config.toml\n\
          - vendor/ with the offline crates.io sources\n\
          - libs/ with the workspace libraries\n\
-         - repos/kernel*/ including kernel, kernel-tools, kernel-packaging and kernel-tests\n\
+         - repos/ with the kernel components (abi, abi-linux, abi-native, boot, core, drivers, fs, gfx, kernel, libs, net, packaging, services, tests, tools, user)\n\
          - scripts/env.sh\n\
          {kbi}\
          Build outputs (target/, esp/, userland/build/, packages, logs, .git) are excluded.\n\
@@ -473,7 +488,7 @@ fn dist_readme(version: &str, archive: &str, compression: &str, with_kbi: bool) 
          Release build from a clean checkout\n\
            source scripts/env.sh\n\
            cargo xtask image --release --offline\n\
-           cd repos/kernel-packaging\n\
+           cd repos/packaging\n\
            makepkg -f --nodeps --noconfirm\n\
          \n\
          Packaging reads the UEFI image and initramfs from esp/EFI/BOOT/ (or from\n\
@@ -566,15 +581,12 @@ mod tests {
     fn skips_artifacts_and_keeps_sources() {
         assert!(should_skip(Path::new("repos/kernel/.git"), true));
         assert!(should_skip(Path::new("repos/kernel/target"), true));
+        assert!(should_skip(Path::new("repos/tests/userland/build"), true));
         assert!(should_skip(
-            Path::new("repos/kernel-tests/userland/build"),
-            true
-        ));
-        assert!(should_skip(
-            Path::new("repos/kernel-tests/userland/build/initramfs.cpio"),
+            Path::new("repos/tests/userland/build/initramfs.cpio"),
             false
         ));
-        assert!(should_skip(Path::new("repos/kernel-packaging/pkg"), true));
+        assert!(should_skip(Path::new("repos/packaging/pkg"), true));
         assert!(should_skip(Path::new("repos/kernel/run.log"), false));
         assert!(should_skip(
             Path::new("repos/kernel/foo.pkg.tar.zst"),

@@ -6,7 +6,9 @@
 - No implementa lógica de kernel; solo invoca `cargo`/QEMU.
 - Detecta OVMF en `/usr/share/edk2/x64/` y `/usr/share/OVMF/` (`.4m.fd` primero
   cuando existe) y copia las VARS a `/tmp/kernel-ovmf-vars.fd`.
-- No usa `--all-features`: el stub UEFI se compila con su target y feature.
+- No usa `--all-features`: el stub UEFI se compila con su target y
+  `--features uefi,abi-linux` (perfil Arch-compat; `xtask uefi`) o
+  `--features uefi` para el stub native-only.
 
 ## Workspace
 

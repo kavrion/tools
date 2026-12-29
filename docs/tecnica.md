@@ -18,8 +18,8 @@ arrancar en QEMU/OVMF. Es el equivalente a `cargo xtask` de otros proyectos.
 | `check` | `cargo check --workspace` |
 | `test` | `cargo test --workspace` |
 | `clippy` | `cargo clippy --workspace --all-targets -- -D warnings` |
-| `build` | compila `kernel` para `x86_64-unknown-none` |
-| `uefi` | compila `kernel-uefi.efi` (`--features uefi`) |
+| `build` | compila `kernel` para `x86_64-unknown-none` (native-only por defecto) |
+| `uefi` | compila `kernel-uefi.efi` con `--features uefi,abi-linux` (perfil Arch-compat: `kernel-services` + `abi-linux` + `kernel`) |
 | `image` | compila el stub, lo copia a `esp/EFI/BOOT/BOOTX64.EFI`, construye el userland si falta y copia `initramfs.cpio` |
 | `run` | `image` + QEMU/OVMF con serie a `stdio` |
 | `screenshot` | `image` + QEMU + `screendump` + verificación de píxeles |
@@ -41,13 +41,14 @@ arrancar en QEMU/OVMF. Es el equivalente a `cargo xtask` de otros proyectos.
 - `screenshot` espera `kernel: framebuffer `, pide `screendump` por el monitor
   Unix y valida un PPM P6 monocromo con texto y sin bandas de color.
 - `dist` vive en `src/dist.rs`: copia a un staging temporal solo las rutas
-  seleccionadas, omite artefactos y usa `tar`, `zstd`/`gzip` y `sha256sum` del
-  sistema. El tar se genera con `--sort=name`, `--mtime=@SOURCE_DATE_EPOCH`
+  seleccionadas (`SOURCE_REPOS` con los 16 repos de componentes, incluido
+  `repos/services`), omite artefactos y usa `tar`, `zstd`/`gzip` y `sha256sum`
+  del sistema. El tar se genera con `--sort=name`, `--mtime=@SOURCE_DATE_EPOCH`
   (0 por defecto), `--owner=0 --group=0 --numeric-owner`; `--release` ejecuta
   `image --release` y `--with-kbi` añade el PE y el initramfs de `esp/`.
 - `src/main.rs` conserva el dispatch y los comandos de build/QEMU, además de
-  `sign_kma_module` (`kma-sign`); `dist.rs` tiene tests unitarios de parsing,
-  versión y filtros. Los e2e viven en `kernel-tests`.
+  `sign_kma_module` (`kma-sign`); `dist.rs` tiene 6 tests unitarios de parsing,
+  versión y filtros. Los e2e viven en `repos/tests`.
 
 ## 4. Próximos pasos
 
