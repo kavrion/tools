@@ -31,7 +31,7 @@ arrancar en QEMU/OVMF. Es el equivalente a `cargo xtask` de otros proyectos.
 - `std` únicamente; sin crates.
 - `std::process::Command` para invocar `cargo`/QEMU.
 - Códigos de salida propagados; CI puede usar `cargo xtask check`.
-- `image` reutiliza `userland/build.sh` de `kernel-tests` si falta
+- `image` reutiliza `userland/build.sh` de `repos/tests` si falta
   `initramfs.cpio`; si el script no existe o falla, avisa y deja la ESP sin
   initramfs.
 - OVMF se detecta en `/usr/share/edk2/x64/` y `/usr/share/OVMF/` (`.4m.fd`
@@ -55,9 +55,9 @@ arrancar en QEMU/OVMF. Es el equivalente a `cargo xtask` de otros proyectos.
 1. `image`: imagen GPT/ESP real con partición FAT y kernel + initramfs; hoy
    solo se prepara el árbol `esp/`.
 2. `boot-test`: comando dedicado con timeout y log; hoy el smoke equivalente
-   vive en `kernel-tests/qemu/boot-smoke.sh`.
+   vive en `repos/tests/qemu/boot-smoke.sh`.
 3. `screenshot`: ya implementado (screendump + PPM monocromo con texto).
 4. `dist`: ya implementado; el `PKGBUILD` todavía se construye desde el
    workspace o desde artefactos locales, no desde `source=()` del tarball.
-5. `package`: invocar `makepkg` en `kernel-packaging`.
-6. CI: matriz QEMU/OVMF; el boceto actual está en `kernel-tests/ci/`.
+5. `package`: invocar `makepkg` en `repos/packaging`.
+6. CI: matriz QEMU/OVMF; el boceto actual está en `repos/tests/ci/`.
