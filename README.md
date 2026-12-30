@@ -12,13 +12,13 @@ incluye los 16 repos de componentes bajo `repos/` (incluido `repos/services`).
 Se valida con los smokes de `repos/tests`, `cargo test -p kernel-tools` y la
 ejecución manual. Corte 2026-12-29 (extracción/neutralización de semántica
 Linux residual y KNA-1 ampliada): `xtask uefi` sigue compilando
-`--features uefi,abi-linux`; `kernel-services` (703 tests), `abi-linux`
-(811 = 50 contrato + 761 adaptador, 50 standalone) y `kavrion-abi` (33) son los
-conteos vigentes; el total del workspace es 3067 tests (0 failed, 1 ignored) y
+`--features uefi,abi-linux`; `kernel-services` (773 tests), `abi-linux`
+(880 = 60 contrato + 820 adaptador, 60 standalone) y `kavrion-abi` (37) son los
+conteos vigentes; el total del workspace es 3251 tests (0 failed, 7 ignored) y
 el build native-only no enlaza `abi-linux`. Los fixtures Linux de
 `repos/tests/userland/linux/` están gateados: `build.sh` sin
 `KAVRION_ABI=linux`/`KAVRION_BUILD_LINUX_FIXTURES=1` sale con rc=2. Los
-cambios de código de esa pasada están commiteados y pusheados a `dev` (sin merge a `main`) en
+cambios de código de esa pasada están commiteados y pusheados a `dev` (mergeado a `main` mediante PR) en
 los repos afectados.
 
 | Documento | Contenido |
