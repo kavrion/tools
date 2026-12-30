@@ -31,9 +31,11 @@ arrancar en QEMU/OVMF. Es el equivalente a `cargo xtask` de otros proyectos.
 - `std` únicamente; sin crates.
 - `std::process::Command` para invocar `cargo`/QEMU.
 - Códigos de salida propagados; CI puede usar `cargo xtask check`.
-- `image` reutiliza `userland/build.sh` de `repos/tests` si falta
-  `initramfs.cpio`; si el script no existe o falla, avisa y deja la ESP sin
-  initramfs.
+- `image` reutiliza `userland/build.sh` si falta `initramfs.cpio`, pero
+  `prepare_image` aún usa la ruta heredada `repos/kernel-tests/userland`
+  (renombrada a `repos/tests`); además el script actual está gateado (sin
+  `KAVRION_ABI=linux` o `KAVRION_BUILD_LINUX_FIXTURES=1` sale rc=2). Si no
+  existe o falla avisa y deja la ESP sin initramfs.
 - OVMF se detecta en `/usr/share/edk2/x64/` y `/usr/share/OVMF/` (`.4m.fd`
   primero cuando existe) y las VARS se copian a `/tmp/kernel-ovmf-vars.fd` para
   no tocar el firmware del sistema.
